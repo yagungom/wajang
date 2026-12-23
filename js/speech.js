@@ -6,7 +6,7 @@ let voice = null, have = new Set(), cur = null;
 const pool = new Map();
 function pick() { voice = (synth?.getVoices() || []).filter((v) => (v.lang || '').toLowerCase().startsWith('ko')).sort((a, b) => b.localService - a.localService)[0] || null; }
 if (synth) { pick(); synth.addEventListener?.('voiceschanged', pick); }
-fetch('assets/voice/index.json').then((r) => (r.ok ? r.json() : [])).then((ids) => {
+fetch('assets/voice/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).then((ids) => {
   have = new Set(ids);
   for (const id of ids) { const a = new Audio(`assets/voice/${id}.mp3`); a.preload = 'auto'; pool.set(id, a); }
 }).catch(() => {});

@@ -17,7 +17,7 @@ for (const k of Object.keys(SHEETS)) ART[k] = null;
 
 // 아직 없는 그림을 찾느라 404 가 쌓이지 않게, 있는 파일 목록을 먼저 읽음 (tools/art-index.mjs 가 만듦)
 async function fileList() {
-  try { const r = await fetch('assets/index.json'); return r.ok ? new Set(await r.json()) : null; } catch { return null; }
+  try { const r = await fetch('assets/index.json', { cache: 'no-cache' }); return r.ok ? new Set(await r.json()) : null; } catch { return null; }
 }
 
 function loadImg(base, have) {
