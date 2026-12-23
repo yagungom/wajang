@@ -127,7 +127,7 @@ export function drawGoal(g, goal, x, y, s, k, t) {
   } else if (goal === 'cloud') { cloud(g, 0, s * 0.35, s * 0.62); }
   else if (!ART.friends) { g.lineWidth = s * 0.03; g.strokeStyle = INK; g.lineJoin = 'round'; g.save(); g.translate(0, s * 0.35); plane(g, s * 2.3); g.restore(); }
   const e = clamp(k * 1.6 - 0.5, 0, 1), pop = e < 1 ? e * (2 - e) : 1;
-  const fr = ART.friends?.[i + 3] || ART.friends?.[i];
+  const fr = (hop > s * 0.02 && ART.friends?.[i + 3]) || ART.friends?.[i]; // 폴짝 뛸 때는 눈 감고 웃는 그림
   g.translate(0, s * (goal === 'moon' ? 0.05 : -0.1) - hop); g.scale(pop, pop);
   if (fr) pic(g, fr, s * (goal === 'plane' ? 1.9 : 1.05)); else friend(g, goal, s * 0.62, t);
   g.restore();

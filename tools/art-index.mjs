@@ -3,7 +3,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 const out = [];
 for (const d of ['bg', 'block', 'fx', 'sky']) {
   let fs = []; try { fs = readdirSync(`assets/${d}`); } catch { /* 폴더 없음 */ }
-  for (const f of fs) if (/\.(webp|png)$/.test(f)) out.push(`assets/${d}/${f}`);
+  for (const f of fs) if (/\.webp$/.test(f) || (/\.png$/.test(f) && !fs.includes(f.replace(/png$/, 'webp')))) out.push(`assets/${d}/${f}`);
 }
 writeFileSync('assets/index.json', JSON.stringify(out.sort(), null, 1) + '\n');
 console.log(out.length, '개');

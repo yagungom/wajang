@@ -1,5 +1,11 @@
 [
  "assets/bg/town.webp",
+ "assets/block/blocks-a.webp",
+ "assets/block/blocks-b.webp",
+ "assets/block/parts.webp",
  "assets/fx/fx.webp",
- "assets/fx/gloves.webp"
+ "assets/fx/gloves.webp",
+ "assets/sky/friends.webp",
+ "assets/sky/sky.webp",
+ "assets/sky/space.webp"
 ]
