@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00a8ff"/><stop offset="1" stop-color="#8fe0ff"/></linearGradient>
+  <g id="b"><rect x="-170" y="-78" width="340" height="156" rx="34" stroke="#17345c" stroke-width="16"/><path d="M-160 46H160V50Q158 68 136 68H-136Q-158 68-160 50Z" fill="#000" opacity=".16"/><rect x="-136" y="-58" width="110" height="15" rx="7" fill="#fff" opacity=".65"/></g></defs>
+  <rect width="1024" height="1024" fill="url(#s)"/>
+  <path d="M0 850Q260 800 520 840T1024 830V1024H0Z" fill="#86e02a"/>
+  <g fill="#ff9434"><path d="M250 770l40-90 34 84 84-46-26 92 98 14-84 56 52 80-98-16-18 96-66-74-66 70-10-98-96 16 48-84-86-48 98-16-30-92z"/></g>
+  <g fill="#ffe169"><path d="M290 790l24-50 24 48 52-24-16 54 58 10-50 34 28 48-58-8-12 56-38-44-40 40-6-58-56 8 28-50-50-28 58-10-18-54z"/></g>
+  <use href="#b" fill="#3fcb6c" transform="translate(235 800) rotate(-38)"/>
+  <use href="#b" fill="#ff9434" transform="translate(800 830) rotate(24)"/>
+  <use href="#b" fill="#3aa0ff" transform="translate(520 740) rotate(4)"/>
+  <use href="#b" fill="#ffc928" transform="translate(548 582) rotate(8)"/>
+  <g transform="translate(588 392) rotate(12) scale(1.22)"><use href="#b" fill="#ff5148"/>
+    <g fill="#fff" stroke="#2a2233" stroke-width="7"><circle cx="-46" cy="-10" r="24"/><circle cx="46" cy="-10" r="24"/></g><g fill="#2a2233"><circle cx="-42" cy="-10" r="10"/><circle cx="50" cy="-10" r="10"/><ellipse cy="34" rx="14" ry="19"/></g><g fill="#ff9a8f"><ellipse cx="-86" cy="20" rx="16" ry="10"/><ellipse cx="86" cy="20" rx="16" ry="10"/></g></g>
+  <g transform="translate(650 188) rotate(17)" stroke="#17345c" stroke-width="16" stroke-linejoin="round"><path d="M0-98V-160" stroke-linecap="round"/><path d="M0-160Q46-160 92-132Q46-112 0-106Z" fill="#ffc928" stroke-width="12"/><path d="M0-98L205 100H-205Z" fill="#cf2a2f"/><path d="M0-78L160 84H-160Z" fill="#ff5148" stroke="none"/></g>
+</svg>

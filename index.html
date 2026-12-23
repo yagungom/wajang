@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#00a8ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="와장창 블록">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="온 가족이 블록을 받아 구름, 비행기, 달까지 쌓고 마지막에 다 같이 와장창! TV·노트북 카메라 또는 폰으로 하는 협동 놀이">
+  <title>와장창! 블록 탑</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fx.css">
+  <script defer src="vendor/matter/matter.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/fx.js"></script>
+  <!-- 방문 통계 (Vercel Web Analytics: 쿠키 없음, 같은 도메인에서만 불러옴) -->
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body data-screen="title">
+  <div id="stage">
+    <canvas id="game" aria-label="게임 화면"></canvas>
+
+    <div id="ui">
+      <!-- 첫 화면 -->
+      <section id="scr-title" class="screen passthrough">
+        <div class="title-corner">
+          <button type="button" class="btn btn-sm" data-portal aria-label="게임 목록" title="게임 목록">🏠</button>
+          <button type="button" class="btn btn-sm" id="btn-help">하는 법</button>
+          <button type="button" class="btn btn-sm" id="btn-settings">설정</button>
+          <button type="button" class="btn btn-sm fs-btn" data-fs aria-label="전체화면">⛶</button>
+        </div>
+        <div class="title-main">
+          <h1 class="logo" aria-label="와장창! 블록 탑">
+            <span class="tiles"><span class="ch c1">와</span><span class="ch c2">장</span><span class="ch c3">창</span><span class="ch c4">!</span></span>
+            <span class="sub">블록 탑</span>
+          </h1>
+          <p class="tagline" data-rotate="탑이 흔들리면 *다 같이* 기울여요|구름까지, 비행기까지, *달까지!*|아이 차례엔 블록이 *착!* 붙어요">높이높이 쌓아서 다 같이 <b>와장창!</b></p>
+          <div class="pick">
+            <button type="button" class="btn btn-mode btn-cam" id="btn-cam">
+              <span class="m-big">카메라로</span><span class="m-small">TV·노트북 앞에서 손으로 쌓아요 · 1~4명</span>
+            </button>
+            <button type="button" class="btn btn-mode btn-phone" id="btn-phone">
+              <span class="m-big">폰으로</span><span class="m-small">블록을 끌어다 쌓아요</span>
+            </button>
+          </div>
+          <p class="best" id="best-line"></p>
+        </div>
+      </section>
+
+      <!-- 고르기 -->
+      <section id="scr-setup" class="screen dim">
+        <div class="card center-card">
+          <h2>어디까지 쌓을까요?</h2>
+          <div class="goals" id="goal-row" role="radiogroup" aria-label="목표">
+            <button type="button" class="goal g-cloud" data-goal="cloud" role="radio"><b>구름</b><small>8층</small></button>
+            <button type="button" class="goal g-plane" data-goal="plane" role="radio"><b>비행기</b><small>14층</small></button>
+            <button type="button" class="goal g-moon" data-goal="moon" role="radio"><b>달</b><small>20층</small></button>
+          </div>
+          <div id="cam-opts" class="opts">
+            <h3>몇 명이 같이 해요?</h3>
+            <div class="seg" id="count-row" role="radiogroup" aria-label="사람 수">
+              <button type="button" class="seg-btn" data-n="1" role="radio">1명</button>
+              <button type="button" class="seg-btn" data-n="2" role="radio">2명</button>
+              <button type="button" class="seg-btn" data-n="3" role="radio">3명</button>
+              <button type="button" class="seg-btn" data-n="4" role="radio">4명</button>
+            </div>
+            <div class="seats" id="seats"></div>
+            <p class="muted">자리를 누르면 어른·아이가 바뀌어요. 아이 차례엔 블록이 자석처럼 붙어요.</p>
+          </div>
+          <div id="phone-opts" class="opts" hidden>
+            <h3>누가 해요?</h3>
+            <div class="seg" id="kid-row" role="radiogroup" aria-label="난이도">
+              <button type="button" class="seg-btn" data-kid="0" role="radio">일반</button>
+              <button type="button" class="seg-btn" data-kid="1" role="radio">아이 (자석 블록)</button>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn" data-back>뒤로</button>
+            <button type="button" class="btn btn-primary btn-big" id="btn-go">시작!</button>
+          </div>
+          <p class="privacy" id="cam-privacy">카메라 화면은 이 기기 안에서만 쓰고, 어디에도 저장하거나 보내지 않아요</p>
+        </div>
+      </section>
+
+      <!-- 카메라 준비 -->
+      <section id="scr-lobby" class="screen passthrough">
+        <div class="lobby-top">
+          <p class="lobby-msg" id="lobby-msg">자기 색 자리에 서요</p>
+          <p class="lobby-sub"><b>두 손 번쩍</b> 들면 시작!</p>
+        </div>
+        <div class="lobby-btns">
+          <button type="button" class="btn" id="btn-lobby-back">뒤로</button>
+          <button type="button" class="btn" id="btn-flip">카메라 바꾸기</button>
+          <button type="button" class="btn btn-primary" id="btn-lobby-go">시작!</button>
+        </div>
+      </section>
+
+      <section id="scr-play" class="screen passthrough">
+        <div class="corner-controls">
+          <button type="button" class="btn btn-round" id="btn-pause" title="잠깐 멈춤" aria-label="잠깐 멈춤">II</button>
+        </div>
+      </section>
+
+      <section id="scr-pause" class="screen dim">
+        <div class="card center-card">
+          <h2>잠깐 쉬어요</h2>
+          <p class="muted">탑은 그대로 기다려요</p>
+          <div class="col">
+            <button type="button" class="btn btn-primary btn-big" id="btn-resume">계속하기</button>
+            <button type="button" class="btn" id="btn-quit">그만하기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 결과 -->
+      <section id="scr-result" class="screen dim">
+        <div class="card center-card result-card">
+          <p class="r-big" id="r-place" data-countup></p>
+          <p class="r-msg" id="r-msg"></p>
+          <div class="r-stats">
+            <div><span class="k">딱! 맞춘 블록</span><span class="v" id="r-perfect"></span></div>
+            <div><span class="k">이어서 딱!</span><span class="v" id="r-streak"></span></div>
+            <div><span class="k">와장창</span><span class="v" id="r-crash"></span></div>
+            <div><span class="k">쌓은 시간</span><span class="v" id="r-time"></span></div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary btn-big" id="btn-again">한 번 더!</button>
+            <button type="button" class="btn btn-yellow btn-big" id="btn-higher"></button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn" id="btn-home">처음으로</button>
+            <button type="button" class="btn" data-portal>🏠 게임 목록</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 하는 법 -->
+      <section id="scr-help" class="screen dim">
+        <div class="card center-card help-card">
+          <h2>이렇게 놀아요</h2>
+          <ol class="help">
+            <li><b>블록을 받아요.</b> 낙하산을 타고 내려오는 블록에 손을 대면 손에 얹혀요. 폰은 손가락으로 끌어요.</li>
+            <li><b>탑 위로 옮겨요.</b> 가만히 있으면 툭 떨어져요. 두 손으로 들었다가 활짝 벌려도 놓아져요. 폰은 손을 떼면 놓아요.</li>
+            <li><b>흔들흔들!</b> 탑이 기울면 다 같이 몸을 반대쪽으로 기울여요. 폰은 기우는 쪽을 꾹 눌러 받쳐요.</li>
+            <li><b>다 쌓으면 와장창!</b> 다 같이 팔을 크게 휘둘러 무너뜨려요. 폰은 화면을 마구 두드려요.</li>
+            <li><b>옆 사람과 한 걸음 떨어져요.</b> 팔을 휘두를 때 부딪힐 물건은 미리 치워 주세요. 뛰지 않아도 돼요.</li>
+          </ol>
+          <button type="button" class="btn btn-primary btn-big" data-close>알겠어요</button>
+        </div>
+      </section>
+
+      <!-- 설정 -->
+      <section id="scr-settings" class="screen dim">
+        <div class="card center-card">
+          <h2>설정</h2>
+          <label class="tog"><input type="checkbox" id="set-video"><span>카메라에 내 모습 보이기</span></label>
+          <label class="tog"><input type="checkbox" id="set-cut"><span>내 모습만 오려서 하늘에 세우기 (느리면 끄기)</span></label>
+          <label class="tog"><input type="checkbox" id="set-sound"><span>효과음</span></label>
+          <label class="tog"><input type="checkbox" id="set-voice"><span>말소리</span></label>
+          <p class="privacy">목소리: MeloTTS로 만든 인공지능 음성이에요. 방문 횟수만 쿠키 없이 세고, 기록은 이 기기에만 남아요.</p>
+          <button type="button" class="btn btn-primary btn-big" data-close>닫기</button>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+  </div>
+</body>
+</html>
