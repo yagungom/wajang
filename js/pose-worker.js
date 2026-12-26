@@ -11,8 +11,6 @@ self.onmessage = async (e) => {
     } catch (err) {
       self.postMessage({ type: 'error', message: String(err?.message || err) });
     }
-  } else if (m.type === 'masks') {
-    try { await engine?.setMasks(m.on); } catch { /* noop */ }
   } else if (m.type === 'frame' && engine) {
     let people = [], mask = null;
     try {

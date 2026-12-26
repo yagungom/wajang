@@ -119,9 +119,8 @@ $('#btn-higher').addEventListener('click', () => again({ cloud: 'plane', plane: 
 $('#btn-home').addEventListener('click', toTitle);
 
 // ───────── 설정 ─────────
-function renderSettings() { $('#set-video').checked = game.showVideo; $('#set-cut').checked = camera.wantMask; $('#set-sound').checked = sound.on; $('#set-voice').checked = speech.on; }
+function renderSettings() { $('#set-video').checked = game.showVideo; $('#set-sound').checked = sound.on; $('#set-voice').checked = speech.on; }
 $('#set-video').addEventListener('change', (e) => { game.showVideo = e.target.checked; store.set('video', game.showVideo); });
-$('#set-cut').addEventListener('change', (e) => camera.setCut(e.target.checked));
 $('#set-sound').addEventListener('change', (e) => { sound.on = e.target.checked; localStorage.setItem('wajang.sound', sound.on ? '1' : '0'); });
 $('#set-voice').addEventListener('change', (e) => { speech.on = e.target.checked; localStorage.setItem('wajang.voice', speech.on ? '1' : '0'); if (!speech.on) speech.stop(); });
 

@@ -15,7 +15,7 @@
 ## 구조
 
 - `js/game.js` 놀이 흐름·탑·손 / `js/smash.js` 무너지는 물리(Matter.js) / `js/blocks.js` 블록 그림 / `js/sky.js` 높이별 하늘과 친구 / `js/camera.js`·`pose-*.js` 몸 인식과 사람 오리기 / `js/lines.js` 대사
-- 사람 인식·사람 모양 오리기는 MediaPipe Pose Landmarker lite, Web Worker. 느리면(초당 9번 아래) 오리기를 스스로 꺼요.
+- 사람 인식·사람 모양 오리기는 MediaPipe Pose Landmarker lite, Web Worker. 방은 늘 지우고 사람만 보여 줘요(`js/cutout.js`).
 - 그림: `docs/PROMPTS.md`. 그림을 넣거나 빼면 `node tools/art-index.mjs`. 목소리: `docs/VOICE.md`
 - 시험: `?fake=2`(가짜 사람 1~4명이 알아서 쌓음), `?debug`(콘솔에서 `__g`)
 
