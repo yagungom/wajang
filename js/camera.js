@@ -1,5 +1,6 @@
-// 카메라 + 몸 인식. 사람마다 관절 33개(0~1 비율)를 계속 넘겨줌
+// 카메라 + 몸 인식. 사람마다 관절 33개(0~1 비율)와 방을 지우고 오려 낸 사람 그림(cutout)을 넘겨줌
 // 개인정보: 카메라 영상은 이 기기의 메모리 안에서만 처리되고, 저장·전송되지 않습니다.
+import { Cutout } from './cutout.js';
 
 const abs = (p) => new URL(p, document.baseURI).href;
 const CFG = {
@@ -7,9 +8,9 @@ const CFG = {
   wasmBase: abs('vendor/mediapipe/wasm'),
   model: abs('models/pose_landmarker_lite.task'),
   maxPeople: 4,
-  masks: true,
 };
-const FW = 640, FH = 360; // 인식에 보내는 프레임 크기 (16:9)
+const FW = 640;  // 인식에 보내는 그림의 긴 쪽
+const SHOW = 960; // 화면에 보여 줄 사람 그림의 긴 쪽
 
 export class Camera {
   constructor({ onStatus } = {}) {
@@ -19,10 +20,7 @@ export class Camera {
     this.people = [];       // 최근 결과: Float32Array(99) 목록
     this.peopleAt = 0;      // 결과가 들어온 시각
     this.fps = 0;
-    this.mask = null;       // 사람 모양 (이걸로 오려서 하늘 배경 위에 세움)
-    this.wantMask = localStorage.getItem('wajang.cut') !== '0';
-    this.maskOff = false;   // 기기가 느려서 스스로 끈 상태
-    this.slowN = 0;
+    this.cutout = new Cutout();
     this.on = false; this.ready = false;
     this.facing = localStorage.getItem('wajang.facing') || 'user';
     const q = new URLSearchParams(location.search);
@@ -65,13 +63,13 @@ export class Camera {
           this.busy = false;
           const now = performance.now();
           if (this.peopleAt) this.fps = this.fps * 0.85 + (1000 / Math.max(1, now - this.peopleAt)) * 0.15;
+          if (!this.on) { m.mask?.close(); return; } // 끈 뒤에 늦게 온 결과
           this.people = m.people; this.peopleAt = now;
-          if (m.mask) { this.mask?.close?.(); this.mask = m.mask; this.maskAt = now; }
-          this._checkSpeed();
+          this.cutout.apply(m.mask);
         }
       };
       this.worker.onerror = (e) => reject(e);
-      this.worker.postMessage({ type: 'init', cfg: { ...CFG, masks: this.wantMask } });
+      this.worker.postMessage({ type: 'init', cfg: CFG });
     });
   }
 
@@ -81,7 +79,9 @@ export class Camera {
     if (!this.busy && this.worker && v.readyState >= 2 && v.videoWidth) {
       this.busy = true;
       try {
-        const bitmap = await createImageBitmap(v, { resizeWidth: FW, resizeHeight: Math.round(FW / this.aspect), resizeQuality: 'low' });
+        const vw = v.videoWidth, vh = v.videoHeight, long = Math.max(vw, vh), k = Math.min(1, SHOW / long), q = Math.min(1, FW / long);
+        const frame = this.cutout.hold(Math.round(vw * k), Math.round(vh * k), (c, w, h) => c.drawImage(v, 0, 0, w, h));
+        const bitmap = await createImageBitmap(frame, { resizeWidth: Math.round(vw * q), resizeHeight: Math.round(vh * q), resizeQuality: 'low' });
         this.worker.postMessage({ type: 'frame', bitmap, t: performance.now() }, [bitmap]);
       } catch { this.busy = false; }
     }
@@ -93,28 +93,13 @@ export class Camera {
     clearInterval(this._fakeTimer);
     if (this.stream) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; }
     this.video.srcObject = null;
-    this.people = []; this.mask?.close?.(); this.mask = null;
+    this.people = []; this.cutout.clear();
   }
 
   async flip() {
     this.facing = this.facing === 'user' ? 'environment' : 'user';
     localStorage.setItem('wajang.facing', this.facing);
     if (this.on && !this.fake) { this.stop(); await this.start(); }
-  }
-
-  // 인식이 초당 9번도 안 되면 사람 오리기를 끄고 카메라 화면을 그대로 비침
-  _checkSpeed() {
-    if (!this.wantMask || this.maskOff) return;
-    this.slowN = this.fps > 0 && this.fps < 9 ? this.slowN + 1 : 0;
-    if (this.slowN > 40) { this.maskOff = true; this.worker?.postMessage({ type: 'masks', on: false }); }
-  }
-
-  get cutting() { return this.wantMask && !this.maskOff && this.mask && performance.now() - this.maskAt < 1500; }
-
-  setCut(on) {
-    this.wantMask = on; this.maskOff = false; this.slowN = 0;
-    localStorage.setItem('wajang.cut', on ? '1' : '0');
-    this.worker?.postMessage({ type: 'masks', on });
   }
 
   // 시험용(?fake=사람 수): 카메라 없이 가짜 사람이 블록을 들어 쌓음

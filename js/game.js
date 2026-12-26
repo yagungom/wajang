@@ -576,22 +576,12 @@ export class Game {
     if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 1.6})`; g.fillRect(0, 0, W, H); }
   }
 
-  // 사람: 모양대로 오려 하늘 위에 세움. 느린 기기에서는 카메라 화면을 옅게 비침
+  // 사람: 방은 지우고 모양대로 오려 하늘 앞에 세움
   _drawPeople(g) {
     const cam = this.camera; if (this.input !== 'camera' || !cam?.ready || !this.showVideo) return;
     if (cam.fake) { this._drawFake(g); return; }
-    const v = cam.video; if (!v.videoWidth) return;
-    const r = this._videoRect(), W = this.W;
-    let src = v;
-    if (cam.cutting) {
-      const cw = 960, ch = Math.round(cw / cam.aspect), c = (this._cut ||= document.createElement('canvas'));
-      if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
-      const k = c.getContext('2d'); k.globalCompositeOperation = 'copy'; k.imageSmoothingEnabled = true; k.drawImage(cam.mask, 0, 0, cw, ch);
-      k.globalCompositeOperation = 'source-in'; k.drawImage(v, 0, 0, cw, ch); src = c;
-    }
-    g.save(); if (src === v) g.globalAlpha = 0.62;
-    if (cam.mirror) { g.translate(W, 0); g.scale(-1, 1); g.drawImage(src, W - r.x - r.w, r.y, r.w, r.h); } else g.drawImage(src, r.x, r.y, r.w, r.h);
-    g.restore();
+    const r = this._videoRect();
+    cam.cutout.draw(g, r.x, r.y, r.w, r.h, cam.mirror);
   }
   _drawFake(g) {
     const H = this.H, vr = this._videoRect();
