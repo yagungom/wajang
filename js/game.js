@@ -660,7 +660,11 @@ export class Game {
       g.lineCap = 'round'; g.lineWidth = u * 0.17; g.strokeStyle = 'rgba(23,52,92,0.45)'; g.beginPath(); g.arc(s.x, y, u * 0.26, 0, 7); g.stroke();
       g.strokeStyle = '#ffd23f'; g.beginPath(); g.arc(s.x, y, u * 0.26, -Math.PI / 2, -Math.PI / 2 + k * 6.283); g.stroke();
     }
-    if (s.st === 'wait' && s.active && s.t > 1.6) this._txt(g, this.input === 'camera' ? '받아요!' : '끌어서 탑 위로!', s.x, s.y + (this.input === 'camera' ? h * 0.5 + u * 0.4 : -h * 0.5 - u * 0.4 - (s.b.kind === 'roof' ? u * 0.8 : 0)), u * 0.38, '#fff', INK, 0.2);
+    if (s.st === 'wait' && s.active && s.t > 1.6) {
+      const cam = this.input === 'camera', msg = cam ? '받아요!' : '끌어서 탑 위로!', z = u * 0.38, half = this._tw(g, msg, z) / 2 + z * 0.6;
+      const y = s.y + (cam ? h * 0.5 + u * 0.4 : -h * 0.5 - u * 0.4 - (s.b.kind === 'roof' ? u * 0.8 : 0));
+      this._txt(g, msg, clamp(s.x, half, Math.max(half, this.W - half)), y, z, '#fff', INK, 0.2);   // 화면 밖으로 잘리지 않게
+    }
   }
   _drawChute(g, s, w, h) {
     const u = this.u, k = s.st === 'come' ? 1 : clamp(1 - (s.t - 1.1) * 2.5, 0, 1); if (k <= 0) return;
@@ -728,9 +732,9 @@ export class Game {
     if (this.warn) { const a = Math.min(1, this.warn.t * 5, (2.6 - this.warn.t) * 4); g.globalAlpha = clamp(a, 0, 1); const s = '옆 사람과 한 걸음 떨어져요', z = u * 0.034, w = this._tw(g, s, z) + z * 2; rr(g, W / 2 - w / 2, H * 0.72, w, z * 2, z); g.fillStyle = '#fff'; g.fill(); this._txt(g, s, W / 2, H * 0.72 + z, z, '#d8391f', null); g.globalAlpha = 1; }
   }
 
-  // 왼쪽 높이 자: 땅 → 구름 → 비행기 → 달
+  // 왼쪽 높이 자: 땅 → 구름 → 비행기 → 달 (세로 폰은 왼쪽 아래에서 기다리는 블록과 안 겹치게 짧게)
   _drawRuler(g, u) {
-    const H = this.H, x = u * 0.045, y0 = H * 0.8, y1 = H * 0.2, w = u * 0.016, k = clamp(this.blocks.length / this.goalN, 0, 1); this._rk = damp(this._rk ?? 0, k, 5, 0.016);
+    const H = this.H, x = u * 0.045, y0 = H * (this.input !== 'camera' && H > this.W ? 0.62 : 0.8), y1 = H * 0.2, w = u * 0.016, k = clamp(this.blocks.length / this.goalN, 0, 1); this._rk = damp(this._rk ?? 0, k, 5, 0.016);
     rr(g, x - w / 2, y1, w, y0 - y1, w / 2); g.fillStyle = 'rgba(255,255,255,0.7)'; g.fill(); g.lineWidth = u * 0.004; g.strokeStyle = INK; g.stroke();
     const y = y0 + (y1 - y0) * this._rk; rr(g, x - w / 2, y, w, y0 - y, w / 2); g.fillStyle = '#ffc928'; g.fill(); g.stroke();
     for (const [key, o] of Object.entries(GOALS)) {
