@@ -464,6 +464,7 @@ export class Game {
     this.stateT += dt; const T = this.stateT, st = this.state;
     if (['turn', 'settle', 'lean', 'rest'].includes(st)) this.playMs += dt * 1000;
     this._updateHands(dt);
+    if (this.lesson) { this.coach.update(dt); if (!this.lesson) return; } // 따라 하기 (js/learn.js)
 
     if (st === 'attract') this._attract(dt);
     if (st === 'lobby') {
@@ -478,8 +479,8 @@ export class Game {
       if (n >= 0 && n !== this._beep && n <= 3) { this._beep = n; sfx.beep(n === 3); if (n < 3) speech.say(['three', 'two', 'one'][n], { force: true }); }
       if (T - lead >= 3.05) { if (st === 'count') this._begin(); else this._startSmash(); }
     }
-    if (st === 'settle' && T > 0.75) this._afterSettle();
-    if (st === 'rest' && T > 1.5) this._advance();
+    if (st === 'settle' && T > 0.75 && !this.lesson) this._afterSettle();
+    if (st === 'rest' && T > 1.5 && !this.lesson) this._advance();
     if (st === 'lean') this._updateLean(dt);
     if (st === 'arrive') { this.goalK = Math.min(1, this.goalK + dt / 1.1); if (T > 4.2) { this.set('zoom'); sfx.whoosh(); } }
     if (st === 'zoom') { // 멀리서 탑 전체 보기
@@ -703,7 +704,7 @@ export class Game {
   _drawHud(g) {
     const W = this.W, H = this.H, st = this.state, u = Math.min(W * 1.5, H * 1.5), safe = H > W ? H * 0.02 : 0;
     const playing = ['turn', 'settle', 'lean', 'rest', 'arrive', 'count'].includes(st);
-    if (playing) {
+    if (playing && !this.lesson) {
       this._drawRuler(g, u);
       this._txt(g, `${this.blocks.length}`, W / 2 - u * 0.02, H * 0.075 + safe, u * 0.072, '#fff', INK, 0.16);
       const w0 = this._tw(g, `${this.blocks.length}`, u * 0.072); this._txt(g, `/${this.goalN}`, W / 2 - u * 0.02 + w0 / 2 + u * 0.032, H * 0.085 + safe, u * 0.034, '#fff', INK, 0.18);
@@ -756,7 +757,7 @@ export class Game {
     g.save(); g.translate(ax, y); g.scale(want, 1); g.fillStyle = '#ffd23f'; g.strokeStyle = INK; g.lineWidth = z * 0.09; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(-z, -z * 0.35); g.lineTo(z * 0.1, -z * 0.35); g.lineTo(z * 0.1, -z * 0.85); g.lineTo(z, 0); g.lineTo(z * 0.1, z * 0.85); g.lineTo(z * 0.1, z * 0.35); g.lineTo(-z, z * 0.35); g.closePath(); g.fill(); g.stroke(); g.restore();
     const side = want < 0 ? '왼쪽' : '오른쪽', msg = cam ? `다 같이 ${side}으로 기울여요!` : '여기를 꾹 눌러 받쳐요!';
-    this._txt(g, msg, W / 2, H * 0.24, Math.min(u * 0.06, W * 0.075), '#fff', '#d8391f', 0.2);
+    if (!this.lesson) this._txt(g, msg, W / 2, H * 0.24, Math.min(u * 0.06, W * 0.075), '#fff', '#d8391f', 0.2);
     // 기울기 눈금
     const w = Math.min(u * 0.4, W * 0.7), x = W / 2 - w / 2, yy = H * 0.3; rr(g, x, yy, w, u * 0.024, u * 0.012); g.fillStyle = '#fff'; g.fill(); g.lineWidth = u * 0.004; g.strokeStyle = INK; g.stroke();
     g.fillStyle = '#3fcb6c'; g.fillRect(W / 2 - w * 0.07, yy + 1, w * 0.14, u * 0.024 - 2); const mx = W / 2 + L.a * w * 0.48; g.fillStyle = Math.abs(L.a) > 0.6 ? '#ff5148' : '#ffc928'; g.beginPath(); g.arc(mx, yy + u * 0.012, u * 0.02, 0, 7); g.fill(); g.lineWidth = u * 0.005; g.stroke();
