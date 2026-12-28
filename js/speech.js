@@ -15,9 +15,10 @@ fetch('assets/voice/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.js
 export const speech = {
   on: localStorage.getItem('wajang.voice') !== '0',
   _last: 0,
+  hush: false, // 따라 하기에서는 따라 하기 말만 들리게
   // id: lines.js 의 대사 이름. 급하지 않은 말은 2초 안에 또 말하지 않음
   say(id, { force = false } = {}) {
-    if (!this.on || !LINES[id]) return;
+    if (!this.on || this.hush || !LINES[id]) return;
     const now = performance.now();
     if (!force && now - this._last < 2000) return;
     this._last = now;

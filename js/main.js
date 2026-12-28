@@ -4,6 +4,8 @@ import { Camera } from './camera.js';
 import { unlockAudio, sound, sfx } from './audio.js';
 import { speech } from './speech.js';
 import * as fs from './fullscreen.js';
+import { wantsPractice, askPractice } from './coach.js';
+import { startLearn, KEY as LEARN } from './learn.js';
 import { loadArt } from './sprites.js';
 
 const $ = (s) => document.querySelector(s);
@@ -41,6 +43,7 @@ $('#btn-cam').addEventListener('click', () => { mode = 'camera'; renderSetup(); 
 $('#btn-phone').addEventListener('click', () => { mode = 'touch'; renderSetup(); show('setup'); });
 $('#btn-help').addEventListener('click', () => { back = screen; show('help'); });
 $('#btn-settings').addEventListener('click', () => { back = screen; renderSettings(); show('settings'); });
+$('#btn-practice').addEventListener('click', () => { askPractice(); toTitle(); toast('카메라나 폰을 고르면 따라 하기부터 시작해요'); });
 for (const b of $$('[data-close]')) b.addEventListener('click', () => show(back));
 for (const b of $$('[data-back]')) b.addEventListener('click', () => show('title'));
 
@@ -89,7 +92,14 @@ $('#btn-lobby-go').addEventListener('click', () => { if (camera.ready) startPlay
 $('#btn-flip').addEventListener('click', () => camera.flip().catch(() => toast('카메라를 바꿀 수 없어요')));
 
 // ───────── 놀기 ─────────
-function startPlay() { show('play'); game.countdown(); requestWake(); }
+// 처음이면 따라 하기부터 (카메라와 폰은 따로 기억)
+function startPlay(learned = false) {
+  requestWake();
+  if (!learned && wantsPractice(LEARN, game.input)) {
+    show('learn'); startLearn(game, { host: $('#ui'), mute: () => !speech.on, onDone: () => startPlay(true) }); return;
+  }
+  show('play'); game.countdown();
+}
 $('#btn-pause').addEventListener('click', () => { game.pause(true); speech.stop(); show('pause'); });
 $('#btn-resume').addEventListener('click', () => { game.pause(false); show('play'); });
 $('#btn-quit').addEventListener('click', () => { game.pause(false); releaseWake(); toTitle(); });

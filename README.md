@@ -22,3 +22,11 @@
 ## 라이선스 메모
 
 - `vendor/mediapipe`, `models/` — Google MediaPipe (Apache-2.0) · `vendor/matter` — Matter.js (MIT) · `fonts/` — Pretendard (SIL OFL 1.1) · 목소리 — 타입캐스트 AI 음성
+
+## 따라 하기
+
+처음 할 때 한 번, 진짜 놀이 전에 두세 동작을 직접 해 본다. 해낼 때까지 기다리고, 24초가 지나면 대신 해 주고 넘어간다. 연습한 것은 점수에 안 들어간다. [건너뛰기]도 있다. 카메라와 폰은 따로 기억한다. '하는 법'의 [따라 하기]를 누르면 다시 볼 수 있다.
+
+- `js/learn.js`: 이 게임에서 따라 할 동작과 말. 조작을 바꾸면 여기도 같이 고친다
+- `js/coach.js`·`css/coach.css`·`js/guide-kid.js`: 모든 무브잼 게임이 같이 쓰는 틀. 여기서 고치지 말고 appagames `tools/coach/` 에서 고친 뒤 `sync.mjs` 로 복사한다
+- `assets/voice/coach/`: 말소리(MeloTTS). 말을 고치면 appagames `tools/coach/voice.py` 로 다시 만든다
