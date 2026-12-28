@@ -9,6 +9,7 @@ import { ART } from './sprites.js';
 import { nextBlock, roofBlock, drawBlock, rr, INK } from './blocks.js';
 import { drawSky, drawGoal } from './sky.js';
 import { Smash } from './smash.js';
+import { Juice } from './juice.js';
 
 export const SEATS = [{ c: '#ff6b5a', n: '빨강' }, { c: '#3a9ef5', n: '파랑' }, { c: '#ffbf2e', n: '노랑' }, { c: '#43c46f', n: '초록' }];
 export const GOALS = { cloud: { n: 8, name: '구름' }, plane: { n: 14, name: '비행기' }, moon: { n: 20, name: '달' } };
@@ -30,6 +31,7 @@ export class Game {
     this.camera = camera; this.onEvent = onEvent || (() => {});
     this.state = 'idle'; this.t = 0; this.input = 'touch'; this.zones = [{ kid: false }];
     this.hands = new Map(); this.touches = new Map(); this.bodies = [];
+    this.juice = new Juice(); // 딱 맞는 순간·와장창 손맛 (js/juice.js)
     this._clear(); this.resize();
     addEventListener('resize', () => { this.resize(); if (this.state === 'attract') this.attract(); });
     canvas.addEventListener('pointerdown', (e) => this._down(e));
@@ -238,10 +240,12 @@ export class Game {
     for (let i = 0; i < 12; i++) { const d = i % 2 ? 1 : -1; this.parts.push({ x: x + d * nb.w * u * rand(0.3, 0.5), y, vx: d * rand(0.1, 0.4) * this.H, vy: -rand(0.02, 0.15) * this.H, t: 0, life: rand(0.35, 0.6), k: 'dust', s: rand(0.6, 1.2) }); }
     if (perfect) {
       this.perfects++; this.streak++; this.bestStreak = Math.max(this.bestStreak, this.streak); this.wob = Math.max(0, this.wob - 0.2);
-      sfx.perfect(this.streak); this._text2(x, y - nb.h * u * 1.7, this.streak > 1 ? `딱! ×${this.streak}` : '딱!', '#ffb400', 1.35);
-      for (let i = 0; i < 12; i++) { const a = rand(0, 6.28), v = rand(0.25, 0.6) * this.H; this.parts.push({ x, y: y - nb.h * u / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: rand(0.5, 0.8), k: 'star', s: rand(0.7, 1.4) }); }
+      sfx.perfect(this.streak); sfx.pow(0.5);
+      // 블록 둘레로 고리와 조각이 터짐 (블록 얼굴은 가리지 않게)
+      this.juice.hit(x, y - nb.h * u / 2, { c: '#ffc928', p: Math.min(1, 0.7 + this.streak * 0.06), r: Math.max(nb.w, nb.h) * u * 0.62, pow: false, word: this.streak > 1 ? `딱! ×${this.streak}` : '딱!', wc: '#ffc928', dy: -nb.h * u * 1.25, k: 0.5 });
       if (!s.kid || this.streak % 3 === 0) speech.say(this.streak > 1 ? 'perfect2' : 'perfect');
     } else {
+      this.juice.chips(x, y, { c: '#ffffff', n: 6, v: 0.6 });
       this.streak = 0; this.wob = Math.min(1, this.wob + 0.1 + Math.abs(dx) / half * 0.42);
       this._text2(x, y - nb.h * u * 1.7, tight ? '아슬아슬!' : '척!', tight ? '#ff6b5a' : '#2f8fdd');
       if (tight) { sfx.creak(); speech.say('close'); }
@@ -350,8 +354,9 @@ export class Game {
     }
     this._lastWhack.set(key, this.t);
     this.crashes++;
-    this.parts.push({ x, y, vx: 0, vy: 0, t: 0, life: 0.28, k: 'burst', s: 1 });
-    for (let i = 0; i < 6; i++) { const a = rand(0, 6.28), v = rand(0.3, 0.6) * H; this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.5, k: 'star', s: rand(0.6, 1.1) }); }
+    this.juice.hit(x, y, { c: ['#ff9434', '#ff5148', '#3aa0ff'][this.crashes % 3], p: first || big ? 0.9 : 0.6, word: first ? '' : ['팡!', '쾅!', '퍽!'][this.crashes % 3], dy: -this.juice.u * 4 });
+    sfx.pow(first || big ? 0.8 : 0.45);
+    if (this.input === 'touch') this.juice.buzz(first ? 40 : 14);
   }
 
   stats() { return { goal: this.goal, blocks: this.blocks.length, perfects: this.perfects, streak: this.bestStreak, crashes: this.crashes, seconds: Math.round(this.playMs / 1000), done: this.blocks.length >= this.goalN, allKid: this.allKid }; }
@@ -459,7 +464,7 @@ export class Game {
     this._draw();
   }
   step(dt) {
-    this.t += dt;
+    this.t += dt; this.juice.update(dt);
     if (this.stop > 0) { this.stop -= dt; dt *= 0.08; } // 맞는 순간 멈칫
     this.stateT += dt; const T = this.stateT, st = this.state;
     if (['turn', 'settle', 'lean', 'rest'].includes(st)) this.playMs += dt * 1000;
@@ -550,6 +555,7 @@ export class Game {
     const g = this.cx, W = this.W, H = this.H, st = this.state;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.save();
+    this.juice.fit(W, H); this.juice.push(g);
     if (this.shake > 0) g.translate(rand(-1, 1) * this.shake * H * 0.03, rand(-1, 1) * this.shake * H * 0.022);
     if (this.tx == null) this.tx = W / 2;
     const base = st === 'zoom' || st === 'ready' ? (this.camU - RULES.cart * clamp((1 - this.view) * 3, 0, 1)) : this.camU;
@@ -572,6 +578,7 @@ export class Game {
       g.save(); g.globalAlpha = 1 - clamp((k - 0.7) / 0.3, 0, 1); g.translate(s.x, s.y - k * H * 0.05); g.scale(sc, sc); g.rotate(-0.05); this._txt(g, s.s, 0, 0, this.u * 0.72 * s.k, '#fff', s.c, 0.24); g.restore();
     }
     for (const c of this.confetti) { const q = Math.abs(Math.cos(c.t * 6)); g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.w / 2, -c.w * 0.3 * q, c.w, c.w * 0.6 * q + 1); g.restore(); }
+    this.juice.draw(g);
     g.restore();
     this._drawHud(g);
     if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 1.6})`; g.fillRect(0, 0, W, H); }
